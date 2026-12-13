@@ -42,7 +42,8 @@ pub fn render(frame: &mut Frame, area: Rect, state: &State) {
     let preview_title = if focused { "Preview (live, 1s)" } else { "Preview" };
     let preview_style = if state.preview_is_error { theme::error_status() } else { theme::info_text() };
 
-    let preview_text = state.preview.lines().map(|l| l.trim_end()).collect::<Vec<_>>().join("\n");
+    // let preview_text = state.preview.lines().map(|l| l.trim_end()).collect::<Vec<_>>().join("\n");
+    let preview_text = state.preview.clone();
 
     let preview_content = if state.preview_is_error {
         ratatui::text::Text::raw(preview_text.as_str())
