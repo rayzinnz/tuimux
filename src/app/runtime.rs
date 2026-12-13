@@ -39,7 +39,7 @@ impl App {
         run_result
     }
 
-    fn run_loop(&mut self, mut terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
+    fn run_loop(&mut self, terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
         let input_poll = Duration::from_millis(200);
         let refresh_interval = Duration::from_secs(2);
         let preview_interval = Duration::from_secs(1);
