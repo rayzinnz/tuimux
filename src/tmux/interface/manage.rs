@@ -48,6 +48,19 @@ pub fn attach_to_session(session_name: &str) -> Result<()> {
     Ok(())
 }
 
+// pub fn attach_to_session(session_name: &str) -> Result<()> {
+//     let mut command = Command::new("tmux");
+//     command.args(["attach-session", "-t", session_name]);
+//     append_record_access_command(&mut command, session_name)?;
+
+//     let status = command.status().context("Failed to attach session")?;
+//     if !status.success() {
+//         anyhow::bail!("tmux failed to attach session {session_name}");
+//     }
+
+//     Ok(())
+// }
+
 /// Attaches to a tmux session and selects a specific window.
 ///
 /// # Errors
@@ -73,6 +86,22 @@ pub fn attach_to_window(session_name: &str, window_index: &str) -> Result<()> {
 
     Ok(())
 }
+
+// pub fn attach_to_window(session_name: &str, window_index: &str) -> Result<()> {
+//     let window_target = format!("{session_name}:{window_index}");
+//     let mut command = Command::new("tmux");
+//     command.args(["attach-session", "-t", session_name]);
+//     command.args([";", "select-window", "-t", &window_target]);
+//     append_record_access_command(&mut command, session_name)?;
+
+//     let status = command.status().context("Failed to attach to target window")?;
+
+//     if !status.success() {
+//         anyhow::bail!("tmux failed to attach/select window {window_target}");
+//     }
+
+//     Ok(())
+// }
 
 fn append_record_access_command(command: &mut Command, session_name: &str) -> Result<()> {
     let timestamp = SystemTime::now()
