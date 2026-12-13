@@ -35,7 +35,7 @@ pub fn capture_preview(session_name: &str, window_index: Option<&str>) -> Result
     let pane_target = resolve_preview_pane(&target)?;
 
     let output = Command::new("tmux")
-        .args(["capture-pane", "-e", "-p", "-S", "-200", "-t", &pane_target])
+        .args(["capture-pane", "-e", "-pJ", "-S", "-200", "-t", &pane_target])
         .output()
         .with_context(|| format!("Failed to capture pane output for target {pane_target}"))?;
 
