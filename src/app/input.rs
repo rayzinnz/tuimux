@@ -1,20 +1,22 @@
 use crate::app::App;
 use crate::app::actions::Action;
+use crate::app::runtime::ActionResponse;
 use crate::app::state::{self, ConfirmAction, InputAction, Modal};
 use crate::tmux::interface::{
     attach_to_session, attach_to_window, close_session, close_window, create_session, create_window, rename_session,
     rename_window,
 };
+use crate::ui::log::write_log_file;
 use crossterm::event::KeyCode;
 
 impl App {
-    pub(super) fn handle_action(&mut self, action: Option<Action>) -> bool {
+    pub(super) fn handle_action(&mut self, action: Option<Action>) -> ActionResponse {
         let Some(action) = action else {
-            return false;
+            return ActionResponse::Ok;
         };
 
         match action {
-            Action::Quit => return true,
+            Action::Quit => return ActionResponse::Quit,
             Action::StartFilter => self.with_tree_focus(state::State::start_filter),
             Action::Refresh => self.refresh_sessions(),
             Action::Export => self.export_sessions(),
@@ -26,14 +28,13 @@ impl App {
             Action::Collapse => self.with_tree_focus(state::State::collapse_selected_session),
             Action::ToggleExpand => self.with_tree_focus(state::State::toggle_expand),
             Action::Attach => {
-                if self.perform_attach() {
-                    return true;
-                }
+                let _attch_ok = self.perform_attach();
+                return ActionResponse::Redraw;
             }
             Action::CreateSession | Action::CreateWindow | Action::Rename | Action::Close => self.start_action(action),
         }
 
-        false
+        ActionResponse::Ok
     }
 
     pub(super) fn handle_modal_key(&mut self, code: KeyCode) -> bool {
@@ -153,14 +154,18 @@ impl App {
         };
 
         let result = if let Some(window_index) = self.state.selected_window_index() {
+            write_log_file(&format!("attach_to_window({})", session_name)).unwrap();
             attach_to_window(session_name, window_index)
         } else {
+            write_log_file(&format!("attach_to_session({})", session_name)).unwrap();
             attach_to_session(session_name)
         };
+        write_log_file(&format!("finished attach_to_session({})", session_name)).unwrap();
 
         match result {
             Ok(()) => true,
             Err(error) => {
+                write_log_file(&format!("Attach failed: {error}")).unwrap();
                 self.set_error_status(&format!("Attach failed: {error}"));
                 false
             }

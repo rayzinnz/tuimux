@@ -1,5 +1,7 @@
 use std::collections::BTreeSet;
 
+use tui_logger::TuiWidgetState;
+
 use crate::tmux::session::{Session, Window};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -45,7 +47,7 @@ pub enum ConfirmAction {
     RunSessionRestore,
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct State {
     pub focus: FocusRegion,
     pub sessions: Vec<Session>,
@@ -59,6 +61,7 @@ pub struct State {
     pub preview_is_error: bool,
     pub filter_mode: bool,
     pub filter_query: String,
+    pub log_state: TuiWidgetState,
 }
 
 impl State {

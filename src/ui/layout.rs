@@ -3,6 +3,7 @@ use ratatui::layout::{Constraint, Direction, Layout, Rect};
 #[derive(Debug, Clone, Copy)]
 pub struct Regions {
     pub left: Rect,
+    pub log: Rect,
     pub right: Rect,
     pub bottom: Rect,
     pub overlay: Rect,
@@ -26,7 +27,18 @@ pub fn split(area: Rect) -> Regions {
         .constraints([Constraint::Percentage(40), Constraint::Percentage(60)])
         .split(top);
 
-    Regions { left: horizontal[0], right: horizontal[1], bottom, overlay: centered_rect(60, 9, canvas) }
+    let left_split = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Min(1), Constraint::Length(8)])
+        .split(horizontal[0]);
+
+    Regions {
+        left: left_split[0],
+        log: left_split[1],
+        right: horizontal[1],
+        bottom,
+        overlay: centered_rect(60, 9, canvas),
+    }
 }
 
 fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {

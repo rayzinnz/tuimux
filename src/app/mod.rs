@@ -18,7 +18,7 @@ struct RefreshOutcome {
     skipped_sessions: Vec<String>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct App {
     pub state: State,
     preview_runtime: Option<PreviewRuntime>,

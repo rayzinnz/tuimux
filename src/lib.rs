@@ -2,10 +2,13 @@ pub mod app;
 pub mod tmux;
 pub mod ui;
 
-use std::env;
+use std::{env, fs};
 use std::process::Command;
 
 use anyhow::{Context, Result};
+use log::LevelFilter;
+
+use crate::ui::log::LOG_TO_FILE;
 
 const TUIMUX_RELAUNCHED: &str = "TUIMUX_RELAUNCHED";
 
@@ -16,6 +19,11 @@ const TUIMUX_RELAUNCHED: &str = "TUIMUX_RELAUNCHED";
 pub fn run() -> Result<()> {
     if maybe_relaunch_outside_tmux()? {
         return Ok(());
+    }
+
+    tui_logger::init_logger(LevelFilter::Debug)?;
+    if LOG_TO_FILE {
+        fs::write("./log.log", "")?;
     }
 
     let mut app = app::App::new();

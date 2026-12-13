@@ -14,6 +14,12 @@ use crate::app::{App, PreviewRequest, PreviewResult, PreviewRuntime, RefreshOutc
 use crate::tmux::interface::{capture_preview, fetch_all_sessions};
 use crate::ui;
 
+pub enum ActionResponse {
+    Ok,
+    Quit,
+    Redraw,
+}
+
 impl App {
     /// Runs the application coordinator.
     ///
@@ -26,13 +32,14 @@ impl App {
         let mut terminal = Self::init_terminal()?;
         let run_result = self.run_loop(&mut terminal);
         let restore_result = Self::restore_terminal(&mut terminal);
+        // let run_result = ratatui::run(run_loop)?;
         self.preview_runtime = None;
 
         restore_result?;
         run_result
     }
 
-    fn run_loop(&mut self, terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
+    fn run_loop(&mut self, mut terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
         let input_poll = Duration::from_millis(200);
         let refresh_interval = Duration::from_secs(2);
         let preview_interval = Duration::from_secs(1);
@@ -58,8 +65,16 @@ impl App {
                     }
 
                     let action = Self::action_from_key(key_event.code, key_event.modifiers);
-                    if self.handle_action(action) {
-                        break 'main;
+                    match self.handle_action(action) {
+                        ActionResponse::Quit => { break 'main; },
+                        ActionResponse::Redraw => {
+                            ratatui::restore();
+                            terminal.clear()?;
+                            ratatui::init();
+                            // let new_term = Self::init_terminal()?
+                            // terminal = &mut new_term;
+                        },
+                        ActionResponse::Ok => { }
                     }
                 }
             }
@@ -196,6 +211,20 @@ impl App {
         terminal.clear()?;
         Ok(terminal)
     }
+
+    // fn init_terminal2(terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
+    //     enable_raw_mode()?;
+    //     let mut stdout = io::stdout();
+    //     stdout.execute(EnterAlternateScreen)?;
+
+    //     let backend = CrosstermBackend::new(stdout);
+    //     // let mut terminal = Terminal::new(backend)?;
+    //     let x = terminal.backend_mut();
+    //     // x = &mut backend;
+        
+    //     terminal.clear()?;
+    //     Ok(())
+    // }
 
     fn restore_terminal(terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
         disable_raw_mode()?;
